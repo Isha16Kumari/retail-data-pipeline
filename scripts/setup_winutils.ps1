@@ -18,8 +18,8 @@ if (-Not (Test-Path $binDir)) {
 }
 
 $winutilsUrls = @(
-    "https://github.com/steveloughran/winutils/raw/master/hadoop-3.2.1/bin/winutils.exe",
-    "https://github.com/kontext-tech/winutils/raw/master/hadoop-3.2.1/bin/winutils.exe"
+    "https://github.com/steveloughran/winutils/raw/master/hadoop-3.3.4/bin/winutils.exe",
+    "https://github.com/kontext-tech/winutils/raw/master/hadoop-3.3.4/bin/winutils.exe"
 )
 $target = Join-Path $binDir "winutils.exe"
 
@@ -31,7 +31,8 @@ foreach ($url in $winutilsUrls) {
         $success = $true
         break
     } catch {
-        Write-Host "Download failed from $url:`n  $_" -ForegroundColor Yellow
+        Write-Host "Download failed from $url" -ForegroundColor Yellow
+        Write-Host $_.Exception.Message -ForegroundColor Yellow
     }
 }
 

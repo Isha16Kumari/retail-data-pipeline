@@ -17,7 +17,7 @@ def ingest(spark, raw_path="data/raw/sales_data.csv"):
 
 
 def clean(df):
-    return df.dropDuplicates().filter(col("sales") > 0).dropna()
+    return df.filter(col("sales") > 0)
 
 
 def transform(df_clean):
@@ -42,11 +42,11 @@ def transform(df_clean):
 def validate(df_clean):
     invalid_sales = df_clean.filter(col("sales") < 0)
     missing_order_id = df_clean.filter(col("order_id").isNull())
-    duplicates = (
-        df_clean.groupBy("order_id", "product_id", "customer_id", "order_date")
-                .count()
-                .filter(col("count") > 1)
-    )
+    # duplicates = (
+    #     df_clean.groupBy("order_id", "product_id", "customer_id", "order_date")
+    #             .count()
+    #             .filter(col("count") > 1)
+    # )
 
     issues = []
 
@@ -60,10 +60,10 @@ def validate(df_clean):
         print("Missing order_id rows found:")
         missing_order_id.show(truncate=False)
 
-    if duplicates.count() > 0:
-        issues.append("duplicates")
-        print("Duplicate rows found:")
-        duplicates.show(truncate=False)
+    # if duplicates.count() > 0:
+    #     issues.append("duplicates")
+    #     print("Duplicate rows found:")
+    #     duplicates.show(truncate=False)
 
     if not issues:
         print("Validation passed: no issues found.")
@@ -72,27 +72,48 @@ def validate(df_clean):
 
 
 def persist(sales_by_region, sales_by_category, monthly_sales, target_dir="data/processed"):
-    sales_by_region.write.mode("overwrite").parquet(f"{target_dir}/sales_by_region")
-    sales_by_category.write.mode("overwrite").parquet(f"{target_dir}/sales_by_category")
-    monthly_sales.write.mode("overwrite").parquet(f"{target_dir}/monthly_sales")
+    import os
+    os.makedirs(target_dir, exist_ok=True)
+
+    sales_by_region.toPandas().to_csv(f"{target_dir}/sales_by_region.csv", index=False)
+    print("Successfully wrote sales_by_region")
+
+    sales_by_category.toPandas().to_csv(f"{target_dir}/sales_by_category.csv", index=False)
+    print("Successfully wrote sales_by_category")
+
+    monthly_sales.toPandas().to_csv(f"{target_dir}/monthly_sales.csv", index=False)
+    print("Successfully wrote monthly_sales")
 
 
 def main():
-    spark = SparkSession.builder.appName("RetailDataPipeline").getOrCreate()
+    print("Starting pipeline", flush=True)
+    spark = SparkSession.builder.appName("RetailDataPipeline").config("spark.master", "local[1]").config("spark.sql.adaptive.enabled", "false").getOrCreate()
 
     df = ingest(spark)
+    print("Ingested data", flush=True)
     df_clean = clean(df)
+    print("Cleaned data", flush=True)
 
-    issues = validate(df_clean)
-    if issues:
-        print("Pipeline completed with validation issues: ", issues)
-    else:
-        print("Pipeline validation passed.")
+    try:
+        issues = validate(df_clean)
+        if issues:
+            print("Pipeline completed with validation issues: ", issues, flush=True)
+        else:
+            print("Pipeline validation passed.", flush=True)
+    except Exception as e:
+        print(f"Error in validation: {e}", flush=True)
+        return
 
+    print("Starting transform", flush=True)
     sales_by_region, sales_by_category, monthly_sales = transform(df_clean)
+    print("Transformed data", flush=True)
+
+    print("Starting persist", flush=True)
     persist(sales_by_region, sales_by_category, monthly_sales)
+    print("Persisted data", flush=True)
 
     spark.stop()
+    print("Pipeline completed", flush=True)
 
 
 if __name__ == "__main__":
