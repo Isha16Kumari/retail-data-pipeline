@@ -45,7 +45,24 @@ source .venv/bin/activate  # Linux/macOS
 pip install pyspark
 ```
 
-### 2) Run the pipeline
+### 2) (Windows only) Install winutils.exe + set HADOOP_HOME
+
+PySpark on Windows requires a small helper binary called **winutils.exe**.
+
+Run the included helper script to download it:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\setup_winutils.ps1
+```
+
+Then set `HADOOP_HOME` in your session (or permanently):
+
+```powershell
+$env:HADOOP_HOME = "<path-to-repo>\hadoop"
+setx HADOOP_HOME "<path-to-repo>\hadoop"
+```
+
+### 3) Run the pipeline
 
 From the project root:
 

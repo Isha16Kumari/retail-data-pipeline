@@ -11,7 +11,7 @@ def main():
     spark = SparkSession.builder.appName("RetailPipeline_Validation").getOrCreate()
 
     df = spark.read.csv(
-        "../data/raw/sales_data.csv",
+        "data/raw/sales_data.csv",
         header=True,
         inferSchema=True
     )

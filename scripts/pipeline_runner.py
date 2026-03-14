@@ -12,7 +12,7 @@ from pyspark.sql import SparkSession
 from pyspark.sql.functions import col, month, sum as spark_sum
 
 
-def ingest(spark, raw_path="../data/raw/sales_data.csv"):
+def ingest(spark, raw_path="data/raw/sales_data.csv"):
     return spark.read.csv(raw_path, header=True, inferSchema=True)
 
 
@@ -71,7 +71,7 @@ def validate(df_clean):
     return issues
 
 
-def persist(sales_by_region, sales_by_category, monthly_sales, target_dir="../data/processed"):
+def persist(sales_by_region, sales_by_category, monthly_sales, target_dir="data/processed"):
     sales_by_region.write.mode("overwrite").parquet(f"{target_dir}/sales_by_region")
     sales_by_category.write.mode("overwrite").parquet(f"{target_dir}/sales_by_category")
     monthly_sales.write.mode("overwrite").parquet(f"{target_dir}/monthly_sales")
