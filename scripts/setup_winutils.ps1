@@ -17,11 +17,30 @@ if (-Not (Test-Path $binDir)) {
     New-Item -ItemType Directory -Path $binDir | Out-Null
 }
 
-$winutilsUrl = "https://github.com/steveloughran/winutils/raw/master/hadoop-3.2.1/bin/winutils.exe"
+$winutilsUrls = @(
+    "https://github.com/steveloughran/winutils/raw/master/hadoop-3.2.1/bin/winutils.exe",
+    "https://github.com/kontext-tech/winutils/raw/master/hadoop-3.2.1/bin/winutils.exe"
+)
 $target = Join-Path $binDir "winutils.exe"
 
-Write-Host "Downloading winutils.exe to $target ..."
-Invoke-WebRequest -Uri $winutilsUrl -OutFile $target
+$success = $false
+foreach ($url in $winutilsUrls) {
+    Write-Host "Attempting download from: $url"
+    try {
+        Invoke-WebRequest -Uri $url -OutFile $target -UseBasicParsing
+        $success = $true
+        break
+    } catch {
+        Write-Host "Download failed from $url:`n  $_" -ForegroundColor Yellow
+    }
+}
+
+if (-not $success) {
+    Write-Host "\nUnable to download winutils.exe automatically." -ForegroundColor Red
+    Write-Host "Please download it manually and place it at: $target" -ForegroundColor Red
+    Write-Host "Example download page: https://github.com/steveloughran/winutils" -ForegroundColor Yellow
+    exit 1
+}
 
 Write-Host "Download complete."
 Write-Host "In this PowerShell session, set HADOOP_HOME like this:"

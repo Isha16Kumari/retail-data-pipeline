@@ -55,6 +55,12 @@ Run the included helper script to download it:
 powershell -ExecutionPolicy Bypass -File .\scripts\setup_winutils.ps1
 ```
 
+> If the script fails to download due to a network issue, you can download `winutils.exe` manually and place it at:
+> `hadoop\bin\winutils.exe`
+>
+> Example download page:
+> https://github.com/steveloughran/winutils
+
 Then set `HADOOP_HOME` in your session (or permanently):
 
 ```powershell
