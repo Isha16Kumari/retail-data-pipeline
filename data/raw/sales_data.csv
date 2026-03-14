@@ -1,0 +1,7 @@
+order_id,product_id,customer_id,order_date,sales,quantity,region,category
+1001,P001,C001,2023-01-05,250.00,2,West,Office Supplies
+1002,P002,C002,2023-01-07,499.99,1,East,Technology
+1003,P003,C003,2023-01-12,89.50,5,South,Furniture
+1004,P004,C004,2023-02-02,0,3,North,Office Supplies
+1005,P005,C005,2023-02-15,-15.00,1,West,Technology
+1006,P006,C006,2023-03-01,125.75,2,East,Furniture
